@@ -1,0 +1,71 @@
+# Caustic
+
+A small multithreaded path tracer written from scratch in C++17, with no libraries beyond the standard library and OpenMP.
+
+It started from Peter Shirley's [Ray Tracing in One Weekend](https://raytracing.github.io/) and grew from there. It is named after the bright patches that glass focuses onto nearby surfaces, which nobody programmed in: they come out of the refraction maths on their own.
+
+![Glass, metal and matte spheres under a lamp](images/three_spheres.png)
+
+## Features
+
+**From the book**
+- Matte, metal and glass materials
+- Positionable camera with adjustable field of view
+- Antialiasing and gamma correction
+
+**Added on top**
+- Infinite planes and rectangles
+- Light-emitting materials, so any shape can be a lamp
+- Multithreaded rendering with OpenMP
+- A Cornell box scene
+![Cornell box](images/cornell_box.png)
+## Build and run
+
+You need `make` and a C++17 compiler with OpenMP support, such as GCC.
+
+```bash
+make
+./caustic cornell > cornell.ppm
+```
+
+| Scene | What it shows |
+|---|---|
+| `cornell` (default) | A Cornell box with a mirror and a glass sphere |
+| `spheres` | Three materials side by side under a lamp |
+| `random` | The cover scene of the book: hundreds of random spheres |
+
+Images are written in PPM format. To convert one to PNG with ImageMagick:
+
+```bash
+magick cornell.ppm cornell.png
+```
+
+Size and quality are set per scene in `src/main.cpp`. For a quick preview, lower `image_width` and `samples_per_pixel`.
+
+## How it works
+
+For every pixel, the camera shoots many rays with slightly different directions. Each ray bounces around the scene: matte surfaces scatter it randomly, metal reflects it and glass refracts it. It stops when it reaches a lamp, leaves the scene or hits the bounce limit. The pixel is the average of all its rays, so more samples means less grain.
+
+Rows are shared between threads. Each thread has its own random number generator, and pixels go into a shared buffer that is written out at the end.
+
+## Code layout
+
+| File | Purpose |
+|---|---|
+| `main.cpp` | Scenes |
+| `camera.h` | View setup, render loop and light transport |
+| `material.h` | Matte, metal, glass and lamp materials |
+| `sphere.h`, `plane.h`, `quad.h` | Shapes |
+| `hittable.h`, `hittable_list.h` | Common shape interface and object list |
+| `vec3.h`, `ray.h`, `interval.h`, `color.h`, `rtweekend.h` | Maths and utilities |
+
+## Next steps
+
+- [ ] Bounding volume hierarchy (BVH) for scenes with many objects
+- [ ] Triangles and OBJ model loading
+- [ ] Light sampling, for less grain with small lamps
+- [ ] Defocus blur
+
+## Credits
+
+Based on [*Ray Tracing in One Weekend*](https://raytracing.github.io/books/RayTracingInOneWeekend.html) by Peter Shirley, Trevor David Black and Steve Hollasch.

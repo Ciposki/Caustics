@@ -1,0 +1,6 @@
+# Binaries
+/caustic
+/test
+
+# Raw renders (large); PNGs for the README live in images/
+*.ppm
