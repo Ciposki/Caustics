@@ -19,7 +19,7 @@ class plane : public hittable {
         if (!ray_t.surrounds(t)) {
             return false;
         }
-        rec.mat = mat;
+        rec.mat = mat.get();
         rec.set_face_normal(r, normal);
         rec.t = t;
         rec.p = r.at(t);
