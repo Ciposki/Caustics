@@ -65,13 +65,6 @@ Rows are shared between threads. Each thread has its own random number generator
 | `bloom.h` | Glow effect applied to the finished image |
 | `vec3.h`, `ray.h`, `interval.h`, `color.h`, `rtweekend.h` | Maths and utilities |
 
-## Next steps
-
-- [ ] Bounding volume hierarchy (BVH) for scenes with many objects
-- [ ] Triangles and OBJ model loading
-- [ ] Light sampling, for less grain with small lamps
-- [ ] Defocus blur
-
 ## Credits
 
 Based on [*Ray Tracing in One Weekend*](https://raytracing.github.io/books/RayTracingInOneWeekend.html) by Peter Shirley, Trevor David Black and Steve Hollasch.
