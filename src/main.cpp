@@ -24,7 +24,10 @@ void random_spheres() {
 
             auto choose_mat = random_double();
             shared_ptr<material> mat;
-            if (choose_mat < 0.8)
+            if(choose_mat<0.3){
+              mat = make_shared<diffuse_light>(5*color::random());
+            }
+            else  if (choose_mat < 0.8)
                 mat = make_shared<lambertian>(color::random() * color::random());
             else if (choose_mat < 0.95)
                 mat = make_shared<metal>(color::random(0.5, 1), random_double(0, 0.5));
@@ -43,9 +46,11 @@ void random_spheres() {
 
     cam.aspect_ratio = 16.0 / 9.0;
     cam.image_width = 1200;
-    cam.samples_per_pixel = 100;
+    cam.samples_per_pixel = 1000;
     cam.max_depth = 50;
-    cam.sky = true;
+    cam.bloom_strength = 0.25;
+    cam.bloom_radius   = 0.015;
+    cam.sky = false;
 
     cam.vfov = 20;
     cam.lookfrom = point3(13, 2, 3);
@@ -80,6 +85,7 @@ void three_spheres() {
     cam.image_width = 800;
     cam.samples_per_pixel = 1000;
     cam.max_depth = 50;
+    cam.bloom_strength = 0.1;
 
     cam.vfov = 20;
     cam.lookfrom = point3(0, 5, 10);
@@ -121,6 +127,7 @@ void cornell_box() {
     cam.image_width = 1080;
     cam.samples_per_pixel = 1000;
     cam.max_depth = 50;
+    cam.bloom_strength = 0.04;
 
     cam.vfov = 40;
     cam.lookfrom = point3(5, 5, 24.4);

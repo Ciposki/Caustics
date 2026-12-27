@@ -17,8 +17,11 @@ It started from Peter Shirley's [Ray Tracing in One Weekend](https://raytracing.
 - Infinite planes and rectangles
 - Light-emitting materials, so any shape can be a lamp
 - Multithreaded rendering with OpenMP
+- Bloom, a soft glow around bright areas
 - A Cornell box scene
+
 ![Cornell box](images/cornell_box.png)
+
 ## Build and run
 
 You need `make` and a C++17 compiler with OpenMP support, such as GCC.
@@ -57,6 +60,7 @@ Rows are shared between threads. Each thread has its own random number generator
 | `material.h` | Matte, metal, glass and lamp materials |
 | `sphere.h`, `plane.h`, `quad.h` | Shapes |
 | `hittable.h`, `hittable_list.h` | Common shape interface and object list |
+| `bloom.h` | Glow effect applied to the finished image |
 | `vec3.h`, `ray.h`, `interval.h`, `color.h`, `rtweekend.h` | Maths and utilities |
 
 ## Next steps

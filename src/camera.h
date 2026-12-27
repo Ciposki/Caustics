@@ -1,10 +1,12 @@
 #ifndef CAMERA_H
 #define CAMERA_H
 
+#include "bloom.h"
 #include "color.h"
 #include "hittable.h"
 #include "material.h"
 #include "vec3.h"
+#include <algorithm>
 #include <vector>
 
 // Positions the view and renders the scene to standard output as a PPM image.
@@ -15,6 +17,9 @@ class camera {
     int samples_per_pixel = 10; // More samples: less grain, longer render
     int max_depth = 10;         // Maximum number of bounces per ray
     bool sky = false;           // Blue sky gradient; black background if false
+
+    double bloom_strength = 0;   // Glow around bright areas; 0 turns it off
+    double bloom_radius = 0.015; // Spread of the glow, as a fraction of the image width
 
     double vfov = 90;                  // Vertical view angle (field of view)
     point3 lookfrom = point3(0, 0, 0); // Point camera is looking from
@@ -49,6 +54,11 @@ class camera {
                 rows_done++;
                 std::clog << "\rProgress: " << (100 * rows_done / image_height) << "% " << std::flush;
             }
+        }
+
+        if (bloom_strength > 0) {
+            int radius = std::max(1, int(bloom_radius * image_width));
+            add_bloom(framebuffer, image_width, image_height, bloom_strength, radius);
         }
 
         // Back to a single thread: write the pixels in order.
