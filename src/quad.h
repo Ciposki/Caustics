@@ -29,7 +29,7 @@ class quad : public hittable {
         if (!unit.contains(a) || !unit.contains(b))
             return false;
 
-        rec.mat = mat;
+        rec.mat = mat.get();
         rec.set_face_normal(r, normal);
         rec.t = t;
         rec.p = r.at(t);
