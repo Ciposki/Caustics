@@ -4,6 +4,8 @@ A small multithreaded path tracer written from scratch in C++17, with no librari
 
 It started from Peter Shirley's [Ray Tracing in One Weekend](https://raytracing.github.io/) and grew from there. It is named after the bright patches that glass focuses onto nearby surfaces, which nobody programmed in: they come out of the refraction maths on their own.
 
+![Glowing spheres in the dark](images/glowing_spheres.png)
+
 ![Glass, metal and matte spheres under a lamp](images/three_spheres.png)
 
 ## Features
@@ -35,7 +37,7 @@ make
 |---|---|
 | `cornell` (default) | A Cornell box with a mirror and a glass sphere |
 | `spheres` | Three materials side by side under a lamp |
-| `random` | The cover scene of the book: hundreds of random spheres |
+| `random` | The cover scene of the book at night: hundreds of random spheres, many of them glowing |
 
 Images are written in PPM format. To convert one to PNG with ImageMagick:
 
