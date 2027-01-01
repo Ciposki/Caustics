@@ -9,6 +9,14 @@
 #include <algorithm>
 #include <vector>
 
+// Quality settings from the command line. They replace the scene's own; 0 keeps them.
+struct render_options {
+    int width = 0;
+    int samples = 0;
+    int depth = 0;
+};
+inline render_options options;
+
 // Positions the view and renders the scene to standard output as a PPM image.
 class camera {
   public:
@@ -28,6 +36,13 @@ class camera {
     vec3 vup = vec3(0, 1, 0);          // Camera-relative "up" direction
 
     void render(const hittable &world) {
+        if (options.width > 0)
+            image_width = options.width;
+        if (options.samples > 0)
+            samples_per_pixel = options.samples;
+        if (options.depth > 0)
+            max_depth = options.depth;
+
         initialize();
 
         std::cout << "P3\n" << image_width << ' ' << image_height << "\n255\n";
@@ -119,9 +134,9 @@ class camera {
 
         auto ray_origin = center;
         if (defocus_angle > 0) {
-        auto p = random_in_unit_disk();
-        ray_origin = center + p.x() * defocus_disk_u + p.y() * defocus_disk_v;
-}
+            auto p = random_in_unit_disk();
+            ray_origin = center + p.x() * defocus_disk_u + p.y() * defocus_disk_v;
+        }
         auto ray_direction = pixel_sample - ray_origin;
 
         return ray(ray_origin, ray_direction);
