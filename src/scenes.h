@@ -96,6 +96,21 @@ inline void three_spheres() {
     cam.render(world);
 }
 
+// Adds a pyramid standing on a square base, turned by an angle in degrees. The base is left out.
+inline void add_pyramid(hittable_list &world, const point3 &base_center, double width, double height,
+                        double angle, shared_ptr<material> mat) {
+    point3 top = base_center + vec3(0, height, 0);
+    double reach = width / std::sqrt(2.0); // from the center to a corner
+
+    // Each side joins the top to two neighboring corners of the base.
+    auto corner = [&](int k) {
+        double turn = degrees_to_radians(angle + 45 + 90 * k);
+        return base_center + reach * vec3(std::cos(turn), 0, std::sin(turn));
+    };
+    for (int k = 0; k < 4; k++)
+        world.add(make_shared<triangle>(top, corner(k) - top, corner(k + 1) - top, mat));
+}
+
 // A 10 x 10 x 10 room, open towards the camera (z = 10).
 inline void cornell_box() {
     hittable_list world;
@@ -121,6 +136,10 @@ inline void cornell_box() {
     // Centre height = radius, so both spheres rest on the floor.
     world.add(make_shared<sphere>(point3(3, 2, 3), 2.0, mirror));
     world.add(make_shared<sphere>(point3(7, 2, 6), 2.0, glass));
+
+    // White plastic pyramid in front of the mirror, tinted by the red wall.
+    auto white_plastic = make_shared<plastic>(color(0.8, 0.8, 0.8));
+    add_pyramid(world, point3(2.5, 0, 7.5), 2.4, 2.4, 25, white_plastic);
 
     camera cam;
 
@@ -424,15 +443,7 @@ inline void pyramid() {
     auto soft = make_shared<diffuse_light>(color(0.5, 0.36, 0.24));
     world.add(make_shared<quad>(point3(-7, 7.5, 3.5), vec3(6, 0, 0), vec3(0, 0, 5), soft));
 
-    // Each side joins the top to two neighboring corners of the base.
-    point3 top(0, 2.4, 0);
-    point3 corners[4] = {point3(-1.5, 0, -1.5), point3(1.5, 0, -1.5), point3(1.5, 0, 1.5),
-                         point3(-1.5, 0, 1.5)};
-    for (int k = 0; k < 4; k++) {
-        point3 here = corners[k];
-        point3 next = corners[(k + 1) % 4]; // after the last corner, back to the first
-        world.add(make_shared<triangle>(top, here - top, next - top, gold));
-    }
+    add_pyramid(world, point3(0, 0, 0), 3, 2.4, 0, gold);
 
     camera cam;
 
