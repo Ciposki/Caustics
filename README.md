@@ -16,7 +16,7 @@ It started from Peter Shirley's [Ray Tracing in One Weekend](https://raytracing.
 - Antialiasing and gamma correction
 
 **Added on top**
-- Infinite planes and rectangles
+- Infinite planes, rectangles and triangles
 - Light-emitting materials, so any shape can be a lamp
 - Glossy plastic: a matte color under a clear coat
 - Multithreaded rendering with OpenMP
@@ -46,6 +46,7 @@ make
 | `bubbles` | Hollow glass bubbles in daylight |
 | `sunset` | A huge low sun behind dark spheres |
 | `gallery` | A bright room with colored panels and spheres on pedestals |
+| `pyramid` | A gold pyramid built from triangles |
 
 Images are written in PPM format. To convert one to PNG with ImageMagick:
 
@@ -79,7 +80,7 @@ Rows are shared between threads. Each thread has its own random number generator
 | `scenes.h` | Scenes |
 | `camera.h` | View setup, render loop and light transport |
 | `material.h` | Matte, metal, glass, plastic and lamp materials |
-| `sphere.h`, `plane.h`, `quad.h` | Shapes |
+| `sphere.h`, `plane.h`, `quad.h`, `triangle.h` | Shapes |
 | `hittable.h`, `hittable_list.h` | Common shape interface and object list |
 | `bloom.h` | Glow effect applied to the finished image |
 | `vec3.h`, `ray.h`, `interval.h`, `color.h`, `rtweekend.h` | Maths and utilities |
