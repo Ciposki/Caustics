@@ -38,6 +38,12 @@ make
 | `cornell` (default) | A Cornell box with a mirror and a glass sphere |
 | `spheres` | Three materials side by side under a lamp |
 | `random` | The cover scene of the book at night: hundreds of random spheres, many of them glowing |
+| `caustics` | Glass spheres focusing a small lamp onto a white floor |
+| `mirrors` | Glowing spheres repeated between two facing mirrors |
+| `neon` | A dark room with glowing strips and a shiny floor |
+| `bubbles` | Hollow glass bubbles in daylight |
+| `sunset` | A huge low sun behind dark spheres |
+| `gallery` | A bright room with colored panels and spheres on pedestals |
 
 Images are written in PPM format. To convert one to PNG with ImageMagick:
 
@@ -45,7 +51,7 @@ Images are written in PPM format. To convert one to PNG with ImageMagick:
 magick cornell.ppm cornell.png
 ```
 
-Size and quality are set per scene in `src/main.cpp`. For a quick preview, lower `image_width` and `samples_per_pixel`.
+Size and quality are set per scene in `src/scenes.h`. For a quick preview, lower `image_width` and `samples_per_pixel`.
 
 ## How it works
 
@@ -57,7 +63,8 @@ Rows are shared between threads. Each thread has its own random number generator
 
 | File | Purpose |
 |---|---|
-| `main.cpp` | Scenes |
+| `main.cpp` | Picks the scene to render |
+| `scenes.h` | Scenes |
 | `camera.h` | View setup, render loop and light transport |
 | `material.h` | Matte, metal, glass and lamp materials |
 | `sphere.h`, `plane.h`, `quad.h` | Shapes |

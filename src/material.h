@@ -57,6 +57,13 @@ class metal : public material {
     double fuzz;
 };
 
+// Schlick's approximation: how much light a clear surface reflects at this angle.
+inline double reflectance(double cosine, double refraction_index) {
+    auto r0 = (1 - refraction_index) / (1 + refraction_index);
+    r0 = r0 * r0;
+    return r0 + (1 - r0) * std::pow((1 - cosine), 5);
+}
+
 // Transparent surface such as glass: reflects or refracts each ray.
 class dielectric : public material {
   public:
@@ -86,12 +93,6 @@ class dielectric : public material {
     // Refractive index in vacuum or air, or the ratio of the material's
     // refractive index over the refractive index of the enclosing media
     double refraction_index;
-    static double reflectance(double cosine, double refraction_index) {
-        // Use Schlick's approximation for reflectance.
-        auto r0 = (1 - refraction_index) / (1 + refraction_index);
-        r0 = r0 * r0;
-        return r0 + (1 - r0) * std::pow((1 - cosine), 5);
-    }
 };
 
 // Lamp: gives off light and does not scatter.
@@ -103,4 +104,34 @@ class diffuse_light : public material {
   private:
     color emission;
 };
+
+// Matte color under a clear, shiny coat.
+class plastic : public material {
+  public:
+    plastic(const color &albedo) : albedo(albedo) {}
+    bool scatter(const ray &r, const hit_record &rec, color &attenuation, ray &scattered) const override {
+        vec3 unit_direction = unit_vector(r.direction());
+        double cos_theta = std::fmin(dot(-unit_direction, rec.normal), 1.0);
+
+        if (reflectance(cos_theta, 1.5) > random_double()) {
+            // The coat reflects the ray and leaves its color unchanged.
+            scattered = ray(rec.p, reflect(unit_direction, rec.normal));
+            attenuation = color(1, 1, 1);
+            return true;
+        }
+
+        // The ray reaches the color below and scatters like a matte surface.
+        auto scatter_direction = rec.normal + random_unit_vector();
+        if (scatter_direction.near_zero())
+            scatter_direction = rec.normal;
+
+        scattered = ray(rec.p, scatter_direction);
+        attenuation = albedo;
+        return true;
+    }
+
+  private:
+    color albedo;
+};
+
 #endif
