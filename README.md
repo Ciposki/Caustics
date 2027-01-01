@@ -53,7 +53,17 @@ Images are written in PPM format. To convert one to PNG with ImageMagick:
 magick cornell.ppm cornell.png
 ```
 
-Size and quality are set per scene in `src/scenes.h`. For a quick preview, lower `image_width` and `samples_per_pixel`.
+Each scene has its own size and quality, set in `src/scenes.h`. Options replace them without rebuilding, for example for a quick preview:
+
+```bash
+./caustic neon --width 400 --samples 50 > preview.ppm
+```
+
+| Option | What it sets |
+|---|---|
+| `--width N` | Image width in pixels; the height follows |
+| `--samples N` | Rays per pixel: more means less grain, but slower |
+| `--depth N` | Maximum number of bounces per ray |
 
 ## How it works
 
