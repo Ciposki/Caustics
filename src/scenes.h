@@ -8,6 +8,7 @@
 #include "quad.h"
 #include "rtweekend.h"
 #include "sphere.h"
+#include "triangle.h"
 
 // The cover scene of "Ray Tracing in One Weekend". The small spheres are placed
 // randomly, so the layout is different on every run.
@@ -83,7 +84,7 @@ inline void three_spheres() {
 
     cam.aspect_ratio = 16.0 / 9.0;
     cam.image_width = 2256;
-    cam.samples_per_pixel = 2000;
+    cam.samples_per_pixel = 100;
     cam.max_depth = 50;
     cam.bloom_strength = 0.1;
 
@@ -124,10 +125,12 @@ inline void cornell_box() {
     camera cam;
 
     cam.aspect_ratio = 1.0;
-    cam.image_width = 1080;
-    cam.samples_per_pixel = 1000;
+    cam.image_width = 1000;
+    cam.samples_per_pixel = 2000;
     cam.max_depth = 50;
     cam.bloom_strength = 0.04;
+    cam.defocus_angle = 5.5;
+    cam.focus_dist = 16.4;
 
     cam.vfov = 40;
     cam.lookfrom = point3(5, 5, 24.4);
@@ -398,6 +401,50 @@ inline void gallery() {
     cam.vfov = 42;
     cam.lookfrom = point3(0, 2.1, 7.5);
     cam.lookat = point3(0, 2, -5);
+
+    cam.render(world);
+}
+
+// A gold pyramid built from four triangles, between a warm and a cool lamp.
+inline void pyramid() {
+    hittable_list world;
+
+    auto ground = make_shared<plastic>(color(0.3, 0.3, 0.33));
+    auto gold = make_shared<plastic>(color(0.9, 0.65, 0.3));
+
+    world.add(make_shared<plane>(point3(0, 0, 0), vec3(0, 1, 0), ground));
+
+    // Warm lamp above on the left, cool lamp far behind on the right.
+    auto warm = make_shared<diffuse_light>(color(14, 10, 6));
+    auto cool = make_shared<diffuse_light>(color(1.5, 3.5, 8));
+    world.add(make_shared<quad>(point3(-6.5, 7, 0), vec3(3, 0, 0), vec3(0, 0, 3), warm));
+    world.add(make_shared<quad>(point3(6, 1, -13), vec3(5, 0, 0), vec3(0, 6, 0), cool));
+
+    // Dim panel above the camera: it gives the front side something to reflect.
+    auto soft = make_shared<diffuse_light>(color(0.5, 0.36, 0.24));
+    world.add(make_shared<quad>(point3(-7, 7.5, 3.5), vec3(6, 0, 0), vec3(0, 0, 5), soft));
+
+    // Each side joins the top to two neighboring corners of the base.
+    point3 top(0, 2.4, 0);
+    point3 corners[4] = {point3(-1.5, 0, -1.5), point3(1.5, 0, -1.5), point3(1.5, 0, 1.5),
+                         point3(-1.5, 0, 1.5)};
+    for (int k = 0; k < 4; k++) {
+        point3 here = corners[k];
+        point3 next = corners[(k + 1) % 4]; // after the last corner, back to the first
+        world.add(make_shared<triangle>(top, here - top, next - top, gold));
+    }
+
+    camera cam;
+
+    cam.aspect_ratio = 16.0 / 9.0;
+    cam.image_width = 1280;
+    cam.samples_per_pixel = 500;
+    cam.max_depth = 50;
+    cam.bloom_strength = 0.08;
+
+    cam.vfov = 35;
+    cam.lookfrom = point3(3, 2.2, 7);
+    cam.lookat = point3(0, 0.9, 0);
 
     cam.render(world);
 }

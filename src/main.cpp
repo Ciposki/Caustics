@@ -13,6 +13,7 @@ const scene scenes[] = {
     {"cornell", cornell_box}, {"spheres", three_spheres}, {"random", random_spheres},
     {"caustics", caustics},   {"mirrors", mirrors},       {"neon", neon},
     {"bubbles", bubbles},     {"sunset", sunset},         {"gallery", gallery},
+    {"pyramid", pyramid},
 };
 
 void print_usage(std::ostream &out) {
