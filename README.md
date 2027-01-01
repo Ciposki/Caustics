@@ -18,7 +18,9 @@ It started from Peter Shirley's [Ray Tracing in One Weekend](https://raytracing.
 **Added on top**
 - Infinite planes and rectangles
 - Light-emitting materials, so any shape can be a lamp
+- Glossy plastic: a matte color under a clear coat
 - Multithreaded rendering with OpenMP
+- Defocus blur, like a real camera lens
 - Bloom, a soft glow around bright areas
 - A Cornell box scene
 
@@ -66,7 +68,7 @@ Rows are shared between threads. Each thread has its own random number generator
 | `main.cpp` | Picks the scene to render |
 | `scenes.h` | Scenes |
 | `camera.h` | View setup, render loop and light transport |
-| `material.h` | Matte, metal, glass and lamp materials |
+| `material.h` | Matte, metal, glass, plastic and lamp materials |
 | `sphere.h`, `plane.h`, `quad.h` | Shapes |
 | `hittable.h`, `hittable_list.h` | Common shape interface and object list |
 | `bloom.h` | Glow effect applied to the finished image |

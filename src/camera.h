@@ -17,7 +17,8 @@ class camera {
     int samples_per_pixel = 10; // More samples: less grain, longer render
     int max_depth = 10;         // Maximum number of bounces per ray
     bool sky = false;           // Blue sky gradient; black background if false
-
+    double focus_dist = 10;
+    double defocus_angle = 0;
     double bloom_strength = 0;   // Glow around bright areas; 0 turns it off
     double bloom_radius = 0.015; // Spread of the glow, as a fraction of the image width
 
@@ -75,7 +76,7 @@ class camera {
     point3 pixel00_loc; // Location of pixel 0, 0
     vec3 pixel_delta_u; // Offset to pixel to the right
     vec3 pixel_delta_v; // Offset to pixel below
-    vec3 u, v, w;
+    vec3 u, v, w, defocus_disk_u, defocus_disk_v;
 
     void initialize() {
         image_height = int(image_width / aspect_ratio);
@@ -85,10 +86,9 @@ class camera {
         center = lookfrom;
 
         // Determine viewport dimensions.
-        auto focal_length = (lookfrom - lookat).length();
         auto theta = degrees_to_radians(vfov);
         auto h = std::tan(theta / 2);
-        auto viewport_height = 2 * h * focal_length;
+        auto viewport_height = 2 * h * focus_dist;
         auto viewport_width = viewport_height * (double(image_width) / image_height);
 
         w = unit_vector(lookfrom - lookat);
@@ -102,8 +102,11 @@ class camera {
         pixel_delta_v = viewport_v / image_height;
 
         // Calculate the location of the upper left pixel.
-        auto viewport_upper_left = center - (focal_length * w) - viewport_u / 2 - viewport_v / 2;
+        auto viewport_upper_left = center - (focus_dist * w) - viewport_u / 2 - viewport_v / 2;
         pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
+        auto lens_radius = focus_dist * std::tan(degrees_to_radians(defocus_angle / 2));
+        defocus_disk_u = lens_radius * u;
+        defocus_disk_v = lens_radius * v;
     }
 
     ray get_ray(int i, int j) const {
@@ -115,6 +118,10 @@ class camera {
             pixel00_loc + ((i + offset.x()) * pixel_delta_u) + ((j + offset.y()) * pixel_delta_v);
 
         auto ray_origin = center;
+        if (defocus_angle > 0) {
+        auto p = random_in_unit_disk();
+        ray_origin = center + p.x() * defocus_disk_u + p.y() * defocus_disk_v;
+}
         auto ray_direction = pixel_sample - ray_origin;
 
         return ray(ray_origin, ray_direction);
